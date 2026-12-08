@@ -776,6 +776,7 @@
       <div class="row" style="justify-content:center;margin:6px 0 0">
         <button class="btn primary" id="micCheckBtn" onclick="micCheck()">▶ Run mic check</button>
         <button class="btn hidden" id="micCheckCopy" onclick="micCheckCopy()">📋 Copy results</button>
+        <button class="btn" id="micLogBtn" onclick="micLogCopy()">📋 Copy recent attempts</button>
       </div>
       <div id="micCheckLive" class="mic-check-live hidden"></div>
       <pre id="micCheckOut" class="mic-check-out hidden"></pre>
@@ -1040,7 +1041,7 @@ function migrateDB(){
   });
   if (!DB.streak || typeof DB.streak !== 'object') DB.streak = {count:0, last:null};
 }
-const APP_V = 'v52';
+const APP_V = 'v53';
 const STR = {
 en: {
   tagline:'Speak Ukrainian out loud. Get corrected. Improve.',
@@ -1098,7 +1099,7 @@ en: {
   loadingCard:'Leya is writing your culture card\u2026', micCulture:'Open a card, then say its key phrase',
   catAny:'\u2728 Any', catPick:'Pick one above to focus your card \u2014 or tap \u201c%b\u201d for a surprise.', genreLabel:'Genre',
   chartTitle:'Last 14 days', gtOpen:'Opened Google Translate \u2014 tap the \ud83d\udd0a speaker there.', noExport:'No saved words yet.',
-  voiceSpeed:'Voice speed', navHome:'Home', themeLabel:'Theme', themeNight:'🌙 Night', themeLight:'☀️ Light', themeAuto:'◐ Auto', dueT:'Cards due today', dueS:'A 3-minute review keeps your streak.', dueGo:'Go →', wotdLab1:'СЛОВО ДНЯ', wotdLab2:'Word of the day', wotdSay:'Hear the word', wotdSave:'Add to My words', wotdSaved:'Saved in My words', wotdMic:'Say it', micCheckBtn:'▶ Run mic check', micCheckAgain:'▶ Run it again', micCheckCopy:'📋 Copy results', micCheckCopied:'✓ Copied', micCheckHelp:'Records what your phone’s microphone really does, in two short rounds (A and B, about 10 s each). Wait for “Speak now”, then say the words shown.', micCheckWait:'Wait… (round %r)', micCheckGo:'Speak now: %w', micCheckDone:'Done — copy or screenshot the results.', allLetters:'All letters', prevLetter:'Previous letter', nextLetter:'Next letter', wotdDone:'Done', wotdListening:'Listening… say it now', wotdGreat:'✓ Great — I heard “%w”', wotdClose:'Almost — I heard “%w”. Try again!', wotdMiss:'I heard “%w” — listen and try again', wotdWrongLang:'Heard another language. Gboard → Voice typing → turn off “Faster voice typing”.', navStyle:'Menu style', navTiles:'▦ Tiles', navMenu2:'▾ Menu', navTabs:'— Tabs', streakStart:'Practice today to start a streak', streakToday:'-day streak \u2014 today is done!', streakKeep:'-day streak \u2014 practice today to keep it alive', freezeBanked:'freeze banked',
+  voiceSpeed:'Voice speed', navHome:'Home', themeLabel:'Theme', themeNight:'🌙 Night', themeLight:'☀️ Light', themeAuto:'◐ Auto', dueT:'Cards due today', dueS:'A 3-minute review keeps your streak.', dueGo:'Go →', wotdLab1:'СЛОВО ДНЯ', wotdLab2:'Word of the day', wotdSay:'Hear the word', wotdSave:'Add to My words', wotdSaved:'Saved in My words', wotdMic:'Say it', micCheckBtn:'▶ Run mic check', micLogBtn:'📋 Copy recent attempts', micCheckAgain:'▶ Run it again', micCheckCopy:'📋 Copy results', micCheckCopied:'✓ Copied', micCheckHelp:'Records what your phone’s microphone really does, in two short rounds (A and B, about 10 s each). Wait for “Speak now”, then say the words shown.', micCheckWait:'Wait… (round %r)', micCheckGo:'Speak now: %w', micCheckDone:'Done — copy or screenshot the results.', allLetters:'All letters', prevLetter:'Previous letter', nextLetter:'Next letter', wotdDone:'Done', wotdListening:'Listening… say it now', wotdGreat:'✓ Great — I heard “%w”', wotdClose:'Almost — I heard “%w”. Try again!', wotdMiss:'I heard “%w” — listen and try again', wotdWrongLang:'Heard another language. Gboard → Voice typing → turn off “Faster voice typing”.', navStyle:'Menu style', navTiles:'▦ Tiles', navMenu2:'▾ Menu', navTabs:'— Tabs', streakStart:'Practice today to start a streak', streakToday:'-day streak \u2014 today is done!', streakKeep:'-day streak \u2014 practice today to keep it alive', freezeBanked:'freeze banked',
   tabGrammar:'📝 Grammar', tabListen:'🎧 Listen', listenNote:'Hear a sentence, then say what it means or type it out — trains your ear for real speech.', listenModeLabel:'Mode:', listenComp:'Comprehension', listenDict:'Dictation', loadingClip:'Preparing a clip…', listenAskMeaning:'What does it mean? (type in English)', listenAskType:'Type exactly what you heard (in Ukrainian)', phMeaning:'meaning in English…', phType:'type in Ukrainian…', replayWord:'Replay', slowWord:'Slow', matchLabel:'match', micListen:'Tap New clip to hear a sentence', grammarNote:'Bite-size grammar lessons with instant practice drills.', loadingGrammar:'Writing your lesson…', examples:'Examples', practice:'Practice', grammarDone:'Drills complete!', micGrammar:'Grammar drills use typing', freeChat:'Free chat', tabPhoto:'📸 Photo', photoNote:'Snap a photo and learn the Ukrainian words for what you see.', photoBtnText:'Take a photo', photoAnalyzing:'Looking at your photo…', photoNone:'No clear objects found — try another photo.', photoSaveAll:'Save all to my words', photoAnother:'Another photo', photoSaved:'Saved to your words.', micPhoto:'Take a photo to learn words', micWarmup:'Getting the mic ready…', listenWord:'Listen', qTryAgain:'Not quite — try one more.', qSecondTry:'%n on the second try', skipOne:'Skip this one', tabQuiz:'🧠 Quiz', micQuiz:'Tap to speak your answer', quizIntro:'A short quiz built from what you\'ve been learning lately — your saved words, the alphabet, grammar drills, and numbers.', quizStart:'Start quiz', quizAgain:'Another quiz', quizExit:'Done', quizDone:'Quiz complete!', quizEmpty:'Nothing to quiz yet — try a lesson or save a few words first, then come back.', qSrcWords:'My words', qSrcAlpha:'Alphabet', qSrcGrammar:'Grammar', qSrcNumbers:'Numbers', qSrcSpeak:'Speaking', qWhatMeans:'What does «%w» mean?', qWhichIs:'Which one means “%m”?', qWhichLetter:'Which letter makes the sound %s?', qHearNumber:'Tap play, then choose the number you heard.', qSayThis:'Say this in Ukrainian', qSayHint:'Tap the mic and say it from memory.', qTeach:'Remember:', qCorrectIs:'The correct answer is', qWhyMeans:'«%w» is the word that means “%m”.', qWhySound:'«%L» makes the sound %s.', qWhyDrill:'That\'s the answer to a different question: “%q”.', qWhyNumber:'The audio said %h, not %p.', qLetterTeach:'«%L» makes the sound %s — as in %w (%m).', qNumberTeach:'The number was %h.', wrongLangHeard:'Your phone heard that in the wrong language (“%s”) — not your pronunciation. Fix: Gboard → Voice typing → turn OFF “Faster voice typing” (on-device has no Ukrainian, so it falls back to English), and stay online. Then tap the mic again.', tapWordHint:'Tap any word to hear it', tabMusic:'🎵 Music', musicNote:'Discover Ukrainian music, podcasts, and shows picked for your level.', musicKindLabel:'Find:', musicKindMusic:'🎵 Music', musicKindPod:'🎙 Podcasts', musicKindShow:'📺 Shows', musicLoading:'Finding recommendations…', musicFind:'Find it', musicNone:'No picks right now — try again.', recommend:'Recommend', micMusic:'Discover music, podcasts & shows', compareTitle:'Compare with a friend', compareNote:'Share your code or paste a friend\'s to compare progress — no account needed.', compareShare:'📤 Share', compareAdd:'📥 Add code', compareYourCode:'Copy this and send it to your friend:', copy:'Copy', copied:'Copied!', friendAdded:'Added %n.', friendBad:'That code didn\'t work — check you copied all of it.', name:'Name', yourName:'Your name', badgesTitle:'Badges', badgeEarned:'Earned:', bW10:'10 words', bW50:'50 words', bW100:'100 words', bS7:'7-day streak', bS30:'30-day streak', bM10:'10 mastered', bA50:'50 tries', bA200:'200 tries', bP90:'90+ average',
   tabNumbers:'\ud83d\udd22 Numbers', tabTwisters:'\ud83d\udc3e Twisters',
   numbersNote:'Hear a number, type the digits. Range grows with your level.', numbersEyebrow:'What number is this?', micNumber:'Type the number you hear',
@@ -1162,7 +1163,7 @@ uk: {
   loadingCard:'\u041b\u0435\u044f \u043f\u0438\u0448\u0435 \u0442\u0432\u043e\u044e \u043a\u0443\u043b\u044c\u0442\u0443\u0440\u043d\u0443 \u043a\u0430\u0440\u0442\u043a\u0443\u2026', micCulture:'\u0412\u0456\u0434\u043a\u0440\u0438\u0439 \u043a\u0430\u0440\u0442\u043a\u0443 \u0456 \u0441\u043a\u0430\u0436\u0438 \u043a\u043b\u044e\u0447\u043e\u0432\u0443 \u0444\u0440\u0430\u0437\u0443',
   catAny:'✨ Будь-яке', catPick:'Обери напрям угорі — або натисни «%b» для сюрпризу.', genreLabel:'Жанр',
   chartTitle:'\u041e\u0441\u0442\u0430\u043d\u043d\u0456 14 \u0434\u043d\u0456\u0432', gtOpen:'\u0412\u0456\u0434\u043a\u0440\u0438\u0442\u043e Google Translate \u2014 \u043d\u0430\u0442\u0438\u0441\u043d\u0438 \ud83d\udd0a \u0442\u0430\u043c.', noExport:'\u041f\u043e\u043a\u0438 \u043d\u0435\u043c\u0430\u0454 \u0441\u043b\u0456\u0432.',
-  voiceSpeed:'\u0428\u0432\u0438\u0434\u043a\u0456\u0441\u0442\u044c \u0433\u043e\u043b\u043e\u0441\u0443', navHome:'Головна', themeLabel:'Тема', themeNight:'🌙 Ніч', themeLight:'☀️ День', themeAuto:'◐ Авто', dueT:'Картки на сьогодні', dueS:'Три хвилини повторення зберігають серію.', dueGo:'Далі →', wotdLab1:'WORD OF THE DAY', wotdLab2:'Слово дня', wotdSay:'Прослухати слово', wotdSave:'Додати до моїх слів', wotdSaved:'Збережено в моїх словах', wotdMic:'Скажи', micCheckBtn:'▶ Перевірити мікрофон', micCheckAgain:'▶ Ще раз', micCheckCopy:'📋 Скопіювати', micCheckCopied:'✓ Скопійовано', micCheckHelp:'Записує, що насправді робить мікрофон телефону, у два короткі раунди (A і B, по ~10 с). Дочекайся «Говори», тоді скажи показані слова.', micCheckWait:'Зачекай… (раунд %r)', micCheckGo:'Говори: %w', micCheckDone:'Готово — скопіюй або зроби знімок екрана.', allLetters:'Усі звуки', prevLetter:'Попередній звук', nextLetter:'Наступний звук', wotdDone:'Готово', wotdListening:'Слухаю… скажи слово', wotdGreat:'✓ Чудово — я почув «%w»', wotdClose:'Майже — я почув «%w». Ще раз!', wotdMiss:'Я почув «%w» — послухай і спробуй ще', wotdWrongLang:'Почув іншу мову. Gboard → Голосове введення → вимкни «Швидке голосове введення».', navStyle:'\u0421\u0442\u0438\u043b\u044c \u043c\u0435\u043d\u044e', navTiles:'▦ \u041f\u043b\u0438\u0442\u043a\u0438', navMenu2:'▾ \u041c\u0435\u043d\u044e', navTabs:'— \u0412\u043a\u043b\u0430\u0434\u043a\u0438', streakStart:'\u041f\u043e\u0442\u0440\u0435\u043d\u0443\u0439\u0441\u044f \u0441\u044c\u043e\u0433\u043e\u0434\u043d\u0456, \u0449\u043e\u0431 \u043f\u043e\u0447\u0430\u0442\u0438 \u0441\u0435\u0440\u0456\u044e', streakToday:'-\u0434\u0435\u043d\u043d\u0430 \u0441\u0435\u0440\u0456\u044f \u2014 \u043d\u0430 \u0441\u044c\u043e\u0433\u043e\u0434\u043d\u0456 \u0433\u043e\u0442\u043e\u0432\u043e!', streakKeep:'-\u0434\u0435\u043d\u043d\u0430 \u0441\u0435\u0440\u0456\u044f \u2014 \u043f\u043e\u0442\u0440\u0435\u043d\u0443\u0439\u0441\u044f \u0441\u044c\u043e\u0433\u043e\u0434\u043d\u0456', freezeBanked:'\u0437\u0430\u043c\u043e\u0440\u043e\u0437\u043a\u0430',
+  voiceSpeed:'\u0428\u0432\u0438\u0434\u043a\u0456\u0441\u0442\u044c \u0433\u043e\u043b\u043e\u0441\u0443', navHome:'Головна', themeLabel:'Тема', themeNight:'🌙 Ніч', themeLight:'☀️ День', themeAuto:'◐ Авто', dueT:'Картки на сьогодні', dueS:'Три хвилини повторення зберігають серію.', dueGo:'Далі →', wotdLab1:'WORD OF THE DAY', wotdLab2:'Слово дня', wotdSay:'Прослухати слово', wotdSave:'Додати до моїх слів', wotdSaved:'Збережено в моїх словах', wotdMic:'Скажи', micCheckBtn:'▶ Перевірити мікрофон', micLogBtn:'📋 Скопіювати останні спроби', micCheckAgain:'▶ Ще раз', micCheckCopy:'📋 Скопіювати', micCheckCopied:'✓ Скопійовано', micCheckHelp:'Записує, що насправді робить мікрофон телефону, у два короткі раунди (A і B, по ~10 с). Дочекайся «Говори», тоді скажи показані слова.', micCheckWait:'Зачекай… (раунд %r)', micCheckGo:'Говори: %w', micCheckDone:'Готово — скопіюй або зроби знімок екрана.', allLetters:'Усі звуки', prevLetter:'Попередній звук', nextLetter:'Наступний звук', wotdDone:'Готово', wotdListening:'Слухаю… скажи слово', wotdGreat:'✓ Чудово — я почув «%w»', wotdClose:'Майже — я почув «%w». Ще раз!', wotdMiss:'Я почув «%w» — послухай і спробуй ще', wotdWrongLang:'Почув іншу мову. Gboard → Голосове введення → вимкни «Швидке голосове введення».', navStyle:'\u0421\u0442\u0438\u043b\u044c \u043c\u0435\u043d\u044e', navTiles:'▦ \u041f\u043b\u0438\u0442\u043a\u0438', navMenu2:'▾ \u041c\u0435\u043d\u044e', navTabs:'— \u0412\u043a\u043b\u0430\u0434\u043a\u0438', streakStart:'\u041f\u043e\u0442\u0440\u0435\u043d\u0443\u0439\u0441\u044f \u0441\u044c\u043e\u0433\u043e\u0434\u043d\u0456, \u0449\u043e\u0431 \u043f\u043e\u0447\u0430\u0442\u0438 \u0441\u0435\u0440\u0456\u044e', streakToday:'-\u0434\u0435\u043d\u043d\u0430 \u0441\u0435\u0440\u0456\u044f \u2014 \u043d\u0430 \u0441\u044c\u043e\u0433\u043e\u0434\u043d\u0456 \u0433\u043e\u0442\u043e\u0432\u043e!', streakKeep:'-\u0434\u0435\u043d\u043d\u0430 \u0441\u0435\u0440\u0456\u044f \u2014 \u043f\u043e\u0442\u0440\u0435\u043d\u0443\u0439\u0441\u044f \u0441\u044c\u043e\u0433\u043e\u0434\u043d\u0456', freezeBanked:'\u0437\u0430\u043c\u043e\u0440\u043e\u0437\u043a\u0430',
   tabGrammar:'📝 Граматика', tabListen:'🎧 Слухання', listenNote:'Послухай речення і скажи, що воно означає, або надрукуй його — тренує слух.', listenModeLabel:'Режим:', listenComp:'Розуміння', listenDict:'Диктант', loadingClip:'Готую запис…', listenAskMeaning:'Що це означає? (українською)', listenAskType:'Надрукуй, що почув (англійською)', phMeaning:'значення українською…', phType:'друкуй англійською…', replayWord:'Ще раз', slowWord:'Повільно', matchLabel:'збіг', micListen:'Натисни «Новий запис»', grammarNote:'Короткі уроки граматики з миттєвою практикою.', loadingGrammar:'Пишу урок…', examples:'Приклади', practice:'Практика', grammarDone:'Вправи завершено!', micGrammar:'Вправи — друкуванням', freeChat:'Вільний чат', tabPhoto:'📸 Фото', photoNote:'Сфотографуй щось і вивчи англійські слова для того, що бачиш.', photoBtnText:'Зробити фото', photoAnalyzing:'Дивлюся на фото…', photoNone:'Чітких обʼєктів не знайдено — спробуй інше фото.', photoSaveAll:'Зберегти всі', photoAnother:'Інше фото', photoSaved:'Збережено.', micPhoto:'Зроби фото, щоб вивчати слова', micWarmup:'Готую мікрофон…', listenWord:'Прослухати', qTryAgain:'Не зовсім — спробуй ще раз.', qSecondTry:'%n з другої спроби', skipOne:'Пропустити', tabQuiz:'🧠 Вікторина', micQuiz:'Натисни, щоб сказати відповідь', quizIntro:'Коротка вікторина з того, що ти нещодавно вивчав — твої слова, алфавіт, граматика та числа.', quizStart:'Почати', quizAgain:'Ще одна', quizExit:'Готово', quizDone:'Вікторину завершено!', quizEmpty:'Поки немає матеріалу — пройди урок або збережи кілька слів, потім повертайся.', qSrcWords:'Мої слова', qSrcAlpha:'Алфавіт', qSrcGrammar:'Граматика', qSrcNumbers:'Числа', qSrcSpeak:'Мовлення', qWhatMeans:'Що означає «%w»?', qWhichIs:'Що означає “%m”?', qWhichLetter:'Яка літера дає звук %s?', qHearNumber:'Натисни відтворення і вибери число, яке почув.', qSayThis:'Скажи це англійською', qSayHint:'Натисни мікрофон і скажи з памʼяті.', qTeach:'Запамʼятай:', qCorrectIs:'Правильна відповідь —', qWhyMeans:'«%w» — це слово, яке означає “%m”.', qWhySound:'«%L» дає звук %s.', qWhyDrill:'Це відповідь на інше питання: “%q”.', qWhyNumber:'Прозвучало %h, а не %p.', qLetterTeach:'«%L» дає звук %s — як у %w (%m).', qNumberTeach:'Це було число %h.', wrongLangHeard:'Телефон розпізнав це іншою мовою («%s») — це не твоя вимова. Виправлення: Gboard → Голосове введення → вимкни «Швидке голосове введення», і будь онлайн. Потім натисни мікрофон ще раз.', tapWordHint:'Торкнись будь-якого слова, щоб почути його', tabMusic:'🎵 Музика', musicNote:'Відкривай англійську музику, подкасти та шоу для свого рівня.', musicKindLabel:'Знайти:', musicKindMusic:'🎵 Музика', musicKindPod:'🎙 Подкасти', musicKindShow:'📺 Шоу', musicLoading:'Шукаю рекомендації…', musicFind:'Знайти', musicNone:'Поки немає — спробуй ще.', recommend:'Порадити', micMusic:'Музика, подкасти та шоу', compareTitle:'Порівняння з другом', compareNote:'Поділись кодом або встав код друга, щоб порівняти прогрес — без акаунтів.', compareShare:'📤 Поділитися', compareAdd:'📥 Додати код', compareYourCode:'Скопіюй і надішли другові:', copy:'Копіювати', copied:'Скопійовано!', friendAdded:'Додано %n.', friendBad:'Код не спрацював — перевір, чи скопійовано повністю.', name:'Імʼя', yourName:'Твоє імʼя', badgesTitle:'Значки', badgeEarned:'Отримано:', bW10:'10 слів', bW50:'50 слів', bW100:'100 слів', bS7:'7 днів поспіль', bS30:'30 днів поспіль', bM10:'10 засвоєно', bA50:'50 спроб', bA200:'200 спроб', bP90:'90+ середній',
   tabNumbers:'\ud83d\udd22 \u0427\u0438\u0441\u043b\u0430', tabTwisters:'\ud83d\udc3e \u0421\u043a\u043e\u0440\u043e\u043c\u043e\u0432\u043a\u0438',
   numbersNote:'\u041f\u043e\u0447\u0443\u0439 \u0447\u0438\u0441\u043b\u043e \u0442\u0430 \u0432\u0432\u0435\u0434\u0438 \u0446\u0438\u0444\u0440\u0438. \u0414\u0456\u0430\u043f\u0430\u0437\u043e\u043d \u0440\u043e\u0441\u0442\u0435 \u0437 \u0440\u0456\u0432\u043d\u0435\u043c.', numbersEyebrow:'\u042f\u043a\u0435 \u0446\u0435 \u0447\u0438\u0441\u043b\u043e?', micNumber:'\u0412\u0432\u0435\u0434\u0438 \u043f\u043e\u0447\u0443\u0442\u0435 \u0447\u0438\u0441\u043b\u043e',
@@ -1452,6 +1453,7 @@ function keepGearFocus(){
 function micCheckLabels(){
   const h = document.getElementById('micCheckHelp'); if (h) h.textContent = T('micCheckHelp');
   const b = document.getElementById('micCheckBtn'); if (b && !micCheckBusy) b.textContent = T('micCheckBtn');
+  const lb = document.getElementById('micLogBtn'); if (lb) lb.textContent = T('micLogBtn');
   const t = document.getElementById('micCheckTitle'); if (t) t.textContent = '🎙 ' + (DB.dir === 'en' ? 'Перевірка мікрофона' : 'Mic check');
 }
 function syncSetupBtns(){
@@ -1675,9 +1677,10 @@ async function startMicSession(){
   recognition = new SR();
   recognition.lang = lang;
   recognition.interimResults = true;
-  // Continuous listening on every phone (as up to v47): with it off, Android closes the session at the first tiny pause,
-  // e.g. right after the "а" of "автобус". The silence watchdog below ends the mic by itself once you stop.
-  recognition.continuous = true;
+  // Phrases and Chat: continuous listening (the silence watchdog below ends the mic once you stop).
+  // A single word: voice-search style, one short utterance ended by the phone itself - dictation mode can drop a short
+  // word such as "дім". A first sound before the word ("а … автобус") still works: the app resumes until it has the word.
+  recognition.continuous = micTargetWords(lang) !== 1;
   recognition.maxAlternatives = 3;
   micStopRequested = false;
   let committed = [], finalsRaw = [], lastInterim = '';
@@ -1686,6 +1689,7 @@ async function startMicSession(){
   let idleTimer = null, hardTimer = null;
   let failMsg = '';                      // why the mic could not work (blocked, offline...), shown instead of "didn't catch that"
   let stopWatch = null;
+  const mrec = micLogBegin({ what: owner === 'wotd' ? 'word of the day' : mode, target: micTargetText(lang), lang, cont: recognition.continuous });
   // Ask the recognizer to stop. If it never answers with "end" (some phones), end the session ourselves.
   const forceFinish = ()=>{
     if (finished) return;
@@ -1766,6 +1770,7 @@ async function startMicSession(){
     listening = false;
     if (micDiscard){                       // aborted because the app started speaking (or you left the screen)
       micDiscard = false;
+      mrec.outcome = 'closed without grading (left the screen / app spoke)';
       micLiveOwner = null; if (owner === 'wotd') wotdStatus('');        // first, so the card does not echo the dock's label
       document.getElementById('micBtn').classList.remove('listening','warming');
       setMicLabel(micLabelFor(mode));
@@ -1773,6 +1778,8 @@ async function startMicSession(){
     }
     document.getElementById('micBtn').classList.remove('listening','warming');
     const said = allText();
+    mrec.heard = said;
+    mrec.outcome = !said ? (failMsg || "nothing heard → \"didn't catch that\"") : (!scriptOK(said, lang) ? 'wrong alphabet → not graded' : (owner === 'wotd' ? 'scored on the card' : 'sent for grading'));
     if (owner === 'wotd'){ micLiveOwner = null; wotdFinish(said, failMsg, lang); return; }    // the card scores itself: no lesson attempt, no AI call
     noteMicAttempt();
     if (!said && failMsg){ setMicLabel(failMsg); return; }     // blocked mic / no internet: say so, do not blame the pronunciation
@@ -1859,8 +1866,22 @@ async function startMicSession(){
     // without captured text. (Resuming here is what looped forever.)
     if (e.error === 'no-speech' || e.error === 'aborted') micStopRequested = true;
   };
+  // record every event this phone sends (wrapping the handlers above)
+  ['start','audiostart','soundstart','speechstart','speechend','soundend','audioend','nomatch','result','error','end'].forEach(n=>{
+    const h = recognition['on' + n];
+    recognition['on' + n] = function(e){
+      let x = '';
+      try{
+        if (n === 'error') x = e && e.error;
+        if (n === 'result' && e && e.results){ const a = []; for (let i = 0; i < e.results.length; i++) a.push((e.results[i].isFinal ? 'F:' : 'i:') + String(e.results[i][0] && e.results[i][0].transcript || '').trim()); x = a.join(' / '); }
+      }catch(err){}
+      micLogEv(mrec, n, x);
+      return h ? h.call(this, e) : undefined;
+    };
+  });
   try{
     recognition.start();
+    micLogEv(mrec, 'start() called');
     listening = true; micOpenedAt = Date.now();
     touch(); armIdle();                 // the watchdog runs even if this phone never sends 'start'
     // Absolute guard: no matter what the recognizer does, this session ends.
@@ -4137,6 +4158,27 @@ function navSync(){
     const wh = document.getElementById('navWhere'); if (wh) wh.textContent = navWhereText();
   }catch(e){}
 }
+/* ---------- the last mic attempts, as the phone really sent them ---------- */
+const micLog = [];
+function micLogBegin(info){
+  const r = Object.assign({ at: new Date().toTimeString().slice(0, 8), t0: performance.now(), ev: [], heard: '', outcome: '(still listening)' }, info);
+  micLog.push(r); if (micLog.length > 10) micLog.shift();
+  return r;
+}
+function micLogEv(r, n, x){ if (r && r.ev.length < 80) r.ev.push(Math.round(performance.now() - r.t0) + ' ' + n + (x ? ' ' + x : '')); }
+function micLogText(){
+  const head = 'Rozmova ' + APP_V + ' · ' + (navigator.userAgent || '').replace(/^Mozilla\/5\.0 /, '').slice(0, 120);
+  if (!micLog.length) return head + '\n\n(no mic attempts yet in this session)';
+  return head + '\n\n' + micLog.map((r, i)=> (i + 1) + '. ' + r.at + ' · ' + r.what + ' · expected "' + (r.target || '-') + '" · ' + r.lang + ' · continuous ' + (r.cont ? 'on' : 'off') +
+    '\n  heard: "' + r.heard + '" → ' + r.outcome + '\n  events (ms): ' + r.ev.join(' | ')).join('\n\n');
+}
+function micLogCopy(){
+  const t = micLogText(), out = document.getElementById('micCheckOut'), b = document.getElementById('micLogBtn');
+  out.textContent = t; out.classList.remove('hidden');
+  const ok = ()=>{ b.textContent = T('micCheckCopied'); setTimeout(()=>{ b.textContent = T('micLogBtn'); }, 2000); };
+  try{ navigator.clipboard.writeText(t).then(ok, ()=>{}); }catch(e){}
+}
+
 /* ---------- Mic check: what does THIS phone's recogniser really do? ---------- */
 let micCheckBusy = false;
 function micCheckText(k, r, w){ return (T(k) || '').replace('%r', r || '').replace('%w', w || ''); }
