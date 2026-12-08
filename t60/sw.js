@@ -24,15 +24,24 @@ self.addEventListener('activate', e => {
 // Let the page ask for an immediate update.
 self.addEventListener('message', e => { if (e.data === 'skipWaiting') self.skipWaiting(); });
 
+// v60: cross-origin isolation (COOP + COEP credentialless) so the on-phone speech model can use every CPU core.
+function isolate(res){
+  if (!res || res.type !== 'basic' || res.status !== 200) return res;
+  const h = new Headers(res.headers);
+  h.set('Cross-Origin-Opener-Policy', 'same-origin');
+  h.set('Cross-Origin-Embedder-Policy', 'credentialless');
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+}
 function networkFirst(req){
   return new Promise(resolve => {
     let settled = false;
-    const cached = () => caches.match(req).then(hit => hit || caches.match('./index.html'));
+    const cached = () => caches.match(req).then(hit => hit || caches.match('./index.html')).then(isolate);
     const done = res => { if (!settled && res){ settled = true; resolve(res); } };
     // Slow network: fall back to the saved copy, but keep fetching so the next launch is current.
     const timer = setTimeout(() => { cached().then(done); }, 4000);
     fetch(req).then(res => {
       clearTimeout(timer);
+      res = isolate(res);
       if (res && res.ok){ const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
       done(res);
     }).catch(() => {
