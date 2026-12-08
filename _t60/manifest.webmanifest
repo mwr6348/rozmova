@@ -1,0 +1,17 @@
+{
+  "name": "Rozmova — Speak Ukrainian",
+  "short_name": "Rozmova",
+  "description": "Speak Ukrainian out loud. Get corrected. Improve.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1b36",
+  "theme_color": "#07122a",
+  "lang": "en",
+  "icons": [
+    { "src": "icon-192-v14.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512-v14.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512-v14.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
