@@ -24,7 +24,7 @@ self.addEventListener('activate', e => {
 // Let the page ask for an immediate update.
 self.addEventListener('message', e => { if (e.data === 'skipWaiting') self.skipWaiting(); });
 
-// v60: cross-origin isolation (COOP + COEP credentialless) so the on-phone speech model can use every CPU core.
+// v60: cross-origin isolation (COOP + COEP credentialless) so the on-phone speech model can use several CPU cores.
 function isolate(res){
   if (!res || res.type !== 'basic' || res.status !== 200) return res;
   const h = new Headers(res.headers);
