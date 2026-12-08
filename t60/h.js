@@ -44,3 +44,20 @@ export async function audio(title){
   return (await oc.decodeAudioData(buf)).getChannelData(0);
 }
 W.H = H; Object.assign(H, { setup, enc, score, greedy, best, words, audio });
+export async function calib(set, n = 40){
+  const R = { rows: [], encMs: [] }; H.R = R;
+  const ws = Object.keys(set).slice(0, n), A = H.A || (H.A = {});
+  for (let i = 0; i < ws.length; i++){
+    const w = ws[i];
+    try{
+      const a = A[w] || (A[w] = await audio(set[w]));
+      const t0 = performance.now(); const e = await enc(a); R.encMs.push(Math.round(performance.now() - t0));
+      const g = await greedy(e); const T = await best(e, w);
+      const others = [ws[(i + 1) % ws.length], ws[(i + ws.length - 1) % ws.length], ws[(i + 17) % ws.length]];
+      const W = []; for (const o of others) W.push(+((await best(e, o)) - g.s).toFixed(2));
+      R.rows.push({ w, free: g.text.trim(), d: +(T - g.s).toFixed(2), wrong: W, others });
+    }catch(err){ R.rows.push({ w, err: String(err).slice(0, 120) }); }
+  }
+  R.done = true; return R;
+}
+H.calib = calib;
