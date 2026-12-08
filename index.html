@@ -1040,7 +1040,7 @@ function migrateDB(){
   });
   if (!DB.streak || typeof DB.streak !== 'object') DB.streak = {count:0, last:null};
 }
-const APP_V = 'v51';
+const APP_V = 'v52';
 const STR = {
 en: {
   tagline:'Speak Ukrainian out loud. Get corrected. Improve.',
@@ -1631,6 +1631,12 @@ function stopMicNoGrade(){
 const wordCount = t => String(t == null ? '' : t).trim().split(/\s+/).filter(Boolean).length;
 // How many words the learner is expected to say: the phrase on screen (0 = free speech, e.g. Chat).
 // This only decides WHEN to stop listening. It never changes or grades what was heard.
+function micTargetText(lang){            // the words the learner is expected to say ('' = free speech)
+  if (micLiveOwner === 'wotd') return wotdCur ? String(wotdCur[0]) : '';
+  if (mode === 'chat' || lang !== LC().target) return '';
+  return (currentPhrase && currentPhrase.ua) ? String(currentPhrase.ua) : '';
+}
+const letterCount = t => normStr(t).replace(/\s+/g, '').length;
 function micTargetWords(lang){
   if (micLiveOwner === 'wotd') return wotdCur ? wordCount(wotdCur[0]) : 0;
   if (mode === 'chat' || lang !== LC().target) return 0;
@@ -1669,9 +1675,9 @@ async function startMicSession(){
   recognition = new SR();
   recognition.lang = lang;
   recognition.interimResults = true;
-  // Android: continuous mode makes the phone's recogniser a dictation that never ends by itself (the mic then hangs on).
-  // With it off, the phone closes the session about a second after you stop; pauses are covered by resuming (onend).
-  recognition.continuous = !IS_ANDROID;
+  // Continuous listening on every phone (as up to v47): with it off, Android closes the session at the first tiny pause,
+  // e.g. right after the "а" of "автобус". The silence watchdog below ends the mic by itself once you stop.
+  recognition.continuous = true;
   recognition.maxAlternatives = 3;
   micStopRequested = false;
   let committed = [], finalsRaw = [], lastInterim = '';
@@ -1731,8 +1737,11 @@ async function startMicSession(){
   // there is nothing left to wait for, and the extra silence only made the mic feel stuck.
   const need = micTargetWords(lang);                  // words expected (0 = free speech)
   const NO_SPEECH_MS = 6500;                          // nothing heard at all: give up after this long
-  const complete = ()=> need > 0 && wordCount(joinSegs(collapseSegs(committed.concat(finalsRaw)))) >= Math.max(1, Math.ceil(need * 0.8));
-  const looksComplete = ()=> need > 0 && wordCount(allText()) >= Math.max(1, Math.ceil(need * 0.8));    // counts the live (not yet final) words too
+  // "Covers the target" = enough words AND most of its letters: a lone first sound ("а" for "автобус") is not the word.
+  const needLetters = Math.max(1, Math.round(letterCount(micTargetText(lang)) * 0.6));
+  const covers = (t)=> need > 0 && wordCount(t) >= Math.max(1, Math.ceil(need * 0.8)) && letterCount(t) >= needLetters;
+  const complete = ()=> covers(joinSegs(collapseSegs(committed.concat(finalsRaw))));
+  const looksComplete = ()=> covers(allText());    // counts the live (not yet final) words too
   // Silence watchdog. The phone does not always say when you stop (a streaming recogniser sends no speechend and no final
   // result until the app calls stop()), so the decision rests only on what we can always see: has the transcript changed?
   let lastActive = Date.now(), lastHeard = '', speechStarted = false, speechEndedAt = 0;
