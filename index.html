@@ -1041,7 +1041,7 @@ function migrateDB(){
   });
   if (!DB.streak || typeof DB.streak !== 'object') DB.streak = {count:0, last:null};
 }
-const APP_V = 'v58';
+const APP_V = 'v59';
 const STR = {
 en: {
   tagline:'Speak Ukrainian out loud. Get corrected. Improve.',
@@ -1658,7 +1658,8 @@ async function toggleMic(){
   }
 }
 async function startMicSession(){
-  const owner = micPending; micPending = null; micLiveOwner = owner;     // who is this session for?
+  // September engine (v30-v43), restored in v59. Only additions: Word-of-the-Day ownership + attempt log.
+  const owner = micPending; micPending = null; micLiveOwner = owner; micRequestStop = null;
   await ensureMicPermission();
   // Stop any playback and give the audio pipeline a moment, so the tail of the
   // app's own voice can't land in the transcript.
@@ -1666,7 +1667,7 @@ async function startMicSession(){
   try{ if (remoteAudio){ remoteAudio.pause(); remoteAudio=null; } }catch(e){}
   markTtsEnd();
   await new Promise(r=>setTimeout(r, 220));
-  if (micCancelStart){ micLiveOwner = null; if (owner === 'wotd') wotdStatus(''); return; }     // the app started speaking while the mic was warming up
+  if (micCancelStart){ micLiveOwner = null; if (owner === 'wotd') wotdStatus(''); return; }
   const lang = (mode === 'chat' && owner !== 'wotd') ? speakLang : LC().target;
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR){ setMicLabel(T('srUnavailable')); return; }
@@ -1679,24 +1680,9 @@ async function startMicSession(){
   let committed = [], finalsRaw = [], lastInterim = '';
   let restarts = 0, finished = false;
   const HARD_DEADLINE = Date.now() + 25000;
-  let idleTimer = null, hardTimer = null;
-  let failMsg = '';                      // why the mic could not work (blocked, offline...), shown instead of "didn't catch that"
-  let stopWatch = null, speaking = false;
+  let idleTimer = null, hardTimer = null, cardMsg = '';
   const mrec = micLogBegin({ what: owner === 'wotd' ? 'word of the day' : mode, target: micTargetText(lang), lang, cont: recognition.continuous });   // attempt log (record only)
-  // Ask the recognizer to stop. If it never answers with "end" (some phones), end the session ourselves.
-  const forceFinish = ()=>{
-    if (finished) return;
-    try{ recognition.abort ? recognition.abort() : recognition.stop(); }catch(e){}
-    setTimeout(finishMic, 300);
-  };
-  const requestStop = ()=>{
-    if (finished) return;
-    micStopRequested = true;
-    try{ recognition.stop(); }catch(e){}
-    if (!stopWatch) stopWatch = setTimeout(forceFinish, 4000);      // armed once, by the first request
-  };
-  micRequestStop = requestStop; micForceFinish = forceFinish;
-  const stopSoon = (ms)=>{ if (finished) return; clearTimeout(idleTimer); idleTimer = setTimeout(requestStop, ms); };
+  const stopSoon = (ms)=>{ clearTimeout(idleTimer); idleTimer = setTimeout(()=>{ micStopRequested = true; try{ recognition.stop(); }catch(e){} }, ms); };
   // Collapse Android's growing-snapshot/repeat finals; keep genuinely new segments.
   const collapseSegs = (arr)=>{
     const lower = t => t.trim().toLowerCase();
@@ -1729,24 +1715,16 @@ async function startMicSession(){
     return out.trim();
   };
   const allText = ()=> joinSegs(collapseSegs(committed.concat(finalsRaw, lastInterim ? [lastInterim] : [])));
-  // ---- when to stop listening ----
-  // The phone's recognizer ends a session by itself after the first utterance, and we resume it so a thinking
-  // pause cannot cut a long phrase short. But once the learner has said (nearly) the whole phrase on screen
-  // there is nothing left to wait for, and the extra silence only made the mic feel stuck.
-  const need = micTargetWords(lang);                  // words expected (0 = free speech)
-  const NO_SPEECH_MS = 6500;                          // nothing heard at all: give up after this long
-  const complete = ()=> need > 0 && wordCount(joinSegs(collapseSegs(committed.concat(finalsRaw)))) >= Math.max(1, Math.ceil(need * 0.8));
-  const graceMs = ()=> complete() ? 600 : (need > 0 ? 2600 : 2000);
   const finishMic = ()=>{
     if (finished) return;                 // exactly once per session
     finished = true;
     micStopRequested = true;
-    clearTimeout(idleTimer); clearTimeout(hardTimer); clearTimeout(stopWatch);
+    clearTimeout(idleTimer); clearTimeout(hardTimer);
     listening = false;
     if (micDiscard){                       // aborted because the app started speaking (or you left the screen)
       micDiscard = false;
       mrec.outcome = 'closed without grading (left the screen / app spoke)';
-      micLiveOwner = null; if (owner === 'wotd') wotdStatus('');        // first, so the card does not echo the dock's label
+      micLiveOwner = null; if (owner === 'wotd') wotdStatus('');
       document.getElementById('micBtn').classList.remove('listening');
       setMicLabel(micLabelFor(mode));
       return;
@@ -1754,10 +1732,9 @@ async function startMicSession(){
     document.getElementById('micBtn').classList.remove('listening');
     const said = allText();
     mrec.heard = said;
-    mrec.outcome = !said ? (failMsg || "nothing heard → \"didn't catch that\"") : (!scriptOK(said, lang) ? 'wrong alphabet → not graded' : (owner === 'wotd' ? 'scored on the card' : 'sent for grading'));
-    if (owner === 'wotd'){ micLiveOwner = null; wotdFinish(said, failMsg, lang); return; }    // the card scores itself: no lesson attempt, no AI call
+    mrec.outcome = !said ? "nothing heard → \"didn't catch that\"" : (!scriptOK(said, lang) ? 'wrong alphabet → not graded' : (owner === 'wotd' ? 'scored on the card' : 'sent for grading'));
+    if (owner === 'wotd'){ micLiveOwner = null; wotdFinish(said, cardMsg, lang); return; }    // the card scores itself
     noteMicAttempt();
-    if (!said && failMsg){ setMicLabel(failMsg); return; }     // blocked mic / no internet: say so, do not blame the pronunciation
     if (said && !scriptOK(said, lang)){
       // Every candidate came back in the wrong alphabet: the phone's recognizer
       // slipped languages. Grading this would punish the learner for a bug.
@@ -1765,23 +1742,16 @@ async function startMicSession(){
       return;
     }
     if (said){ setMicLabel(T('tapToSpeak')); handleSpeech(said); }
-    else setMicLabel((mode === 'alphabet' && currentPhrase && currentPhrase.ua && lang === LC().target)
-      ? tf('noCatchWord', {w: currentPhrase.ua}) : T('noCatch'));
+    else setMicLabel(T('noCatch'));
   };
   // Once something has been captured, silence should END the session quickly.
-  // (Resetting to a long wait on every silent restart is what hung the mic.)
-  recognition.onstart = ()=>{ speaking = false; stopSoon(allText() ? graceMs() : NO_SPEECH_MS); };
-  // It also tells us when it hears you start and stop talking: never step in while you are mid-sentence, and if it
-  // heard you but produced nothing, do not wait out the full silence timeout.
-  recognition.onsoundstart = recognition.onspeechstart = ()=>{ speaking = true; stopSoon(8000); };
-  recognition.onspeechend = recognition.onsoundend = ()=>{ speaking = false; stopSoon(allText() ? graceMs() : 3000); };
+  // (Resetting to the full 9s on every silent restart is what hung the mic.)
+  recognition.onstart = ()=> stopSoon(allText() ? 3200 : 9000);
   // Audio capture goes live only now - THIS is when it is safe to speak.
   recognition.onaudiostart = ()=>{
-    if (finished) return;
     if (!allText()) setMicLabel(lang === LC().target ? T('listening') : T('listeningHelper'));
   };
   recognition.onresult = (e)=>{
-    if (finished) return;
     finalsRaw = []; let interim = '';
     for (let i = 0; i < e.results.length; i++){
       if (e.results[i].isFinal) finalsRaw.push(pickAlt(e.results[i], lang));
@@ -1789,10 +1759,9 @@ async function startMicSession(){
     }
     lastInterim = interim;
     setMicLabel('“' + allText() + '”');
-    stopSoon(speaking && !complete() ? 8000 : graceMs());   // still talking: wait; a complete phrase ends almost at once; otherwise a short grace
+    stopSoon(3400);                                    // finishes ~3.4s after you stop speaking
   };
   recognition.onend = ()=>{
-    if (finished) return;
     // Android Chrome ends the session after the FIRST utterance even when
     // continuous=true - that is what truncated phrases to a single word.
     // Resume ONLY when this session actually captured something (the classic
@@ -1802,26 +1771,22 @@ async function startMicSession(){
     if (!micStopRequested && seg && restarts < 5 && Date.now() < HARD_DEADLINE){
       committed.push(seg);
       finalsRaw = []; lastInterim = '';
-      if (!complete()){                    // phrase not finished yet: resume and listen for the rest
-        restarts++;
-        try{ recognition.start(); return; }catch(err){ /* fall through */ }
-      }
+      restarts++;
+      try{ recognition.start(); return; }catch(err){ /* fall through */ }
     }
     finishMic();
   };
   recognition.onerror = (e)=>{
+    if (owner === 'wotd') cardMsg = e.error === 'audio-capture' ? T('noMic') : (e.error === 'not-allowed' || e.error === 'service-not-allowed') ? T('micBlocked')
+      : e.error === 'network' ? T('srNetwork') : e.error === 'language-not-supported' ? tf('srLang', {l: lang}) : cardMsg;
     if (e.error === 'not-allowed' || e.error === 'service-not-allowed' || e.error === 'audio-capture'){
       micStopRequested = true;
       clearTimeout(idleTimer);
       listening = false;
       document.getElementById('micBtn').classList.remove('listening');
-      failMsg = e.error === 'audio-capture' ? T('noMic') : T('micBlocked');
-      setMicLabel(failMsg);
-      return;
-    }
-    if (e.error === 'network' || e.error === 'language-not-supported'){
-      micStopRequested = true;
-      failMsg = e.error === 'network' ? T('srNetwork') : tf('srLang', {l: lang});
+      setMicLabel(e.error === 'audio-capture'
+        ? T('noMic')
+        : T('micBlocked'));
       return;
     }
     // Silence means the speaker is done - never resume on it, with or
@@ -1841,6 +1806,7 @@ async function startMicSession(){
       return h ? h.call(this, e) : undefined;
     };
   });
+  micForceFinish = ()=>{ try{ recognition.abort(); }catch(e){} setTimeout(finishMic, 250); };
   try{
     recognition.start();
     micLogEv(mrec, 'start() called');
@@ -1855,12 +1821,7 @@ async function startMicSession(){
     // Do not say "Listening" yet: the mic is not capturing until onaudiostart
     // fires, and speaking before then loses the first word.
     setMicLabel(T('micWarmup'));
-  }catch(e){
-    console.error(e);
-    listening = false; clearTimeout(hardTimer);
-    document.getElementById('micBtn').classList.remove('listening');
-    setMicLabel(T('noCatch'));
-  }
+  }catch(e){ console.error(e); }
 }
 function setMicLabel(t){
   document.getElementById('micLabel').textContent = t;
