@@ -1806,6 +1806,7 @@ function localWordSession(lang, owner){
     let floor = null, voiceMs = 0, quietMs = 0;
     try{
       ac = new (window.AudioContext || window.webkitAudioContext)();
+      try{ ac.state === 'suspended' && ac.resume(); }catch(e){}
       const src = ac.createMediaStreamSource(st), an = ac.createAnalyser(); an.fftSize = 1024; src.connect(an);
       const b = new Float32Array(an.fftSize);
       tick = setInterval(()=>{
