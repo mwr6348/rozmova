@@ -3,7 +3,7 @@
    but if the network is slow (4s) the cached copy opens instead, so the app never hangs
    on a weak connection. Static assets stay cache-first for speed. Google Fonts are kept
    after the first visit so the design survives offline. */
-const CACHE = 'rozmova-v55';
+const CACHE = 'rozmova-v56';
 const FONT_CACHE = 'rozmova-fonts';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192-v14.png', './icon-512-v14.png', './icon-maskable-512-v14.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
