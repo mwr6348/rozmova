@@ -1041,7 +1041,7 @@ function migrateDB(){
   });
   if (!DB.streak || typeof DB.streak !== 'object') DB.streak = {count:0, last:null};
 }
-const APP_V = 'v54';
+const APP_V = 'v55';
 const STR = {
 en: {
   tagline:'Speak Ukrainian out loud. Get corrected. Improve.',
@@ -1779,7 +1779,7 @@ async function startMicSession(){
     document.getElementById('micBtn').classList.remove('listening','warming');
     let said = allText();
     // A short word said twice ("дім дім") is the word: grade it once.
-    { const tgt = micTargetText(lang), w = said.split(/\s+/).filter(Boolean);
+    { const tgt = micTargetText(lang), w = said.split(/[\s\-\u2010\u2011\u2012,]+/).filter(Boolean);     // "дім дім", "дім-дім", "дім, дім"
       if (tgt && wordCount(tgt) === 1 && w.length > 1 && w.every(x => normStr(x) === normStr(w[0])) && normStr(w[0]) === normStr(tgt)) said = w[0]; }
     // The phone heard speech but could not make out a short word on its own: ask for it twice.
     if (!said && !failMsg && noMatch){
@@ -4082,7 +4082,7 @@ function wotdShort(t){
 // Best match between what was heard and the word: every run of 1-3 spoken words is tried, so "вода вода" or "це вода" still count.
 function wotdScore(said, target){
   const tgt = normStr(target), tn = Math.max(1, tgt.split(' ').length);
-  const toks = String(said == null ? '' : said).trim().split(/\s+/).filter(Boolean);
+  const toks = String(said == null ? '' : said).trim().split(/[\s\-\u2010\u2011\u2012]+/).filter(Boolean);   // "дім-дім" is two words
   let best = -1, heard = '';
   for (let i = 0; i < toks.length; i++){
     for (let n = Math.max(1, tn - 1); n <= tn + 1 && i + n <= toks.length; n++){
