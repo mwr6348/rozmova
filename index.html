@@ -1041,7 +1041,7 @@ function migrateDB(){
   });
   if (!DB.streak || typeof DB.streak !== 'object') DB.streak = {count:0, last:null};
 }
-const APP_V = 'v53';
+const APP_V = 'v54';
 const STR = {
 en: {
   tagline:'Speak Ukrainian out loud. Get corrected. Improve.',
@@ -1071,7 +1071,7 @@ en: {
   envOffB:'Or open the app inside claude.ai (in Edge) — no key needed there.', keySaveBtn:'Save',
   musicTypes:{},
   noCatch:"Didn't catch that \u2014 tap and try again.",
-  noCatchWord:"Didn't catch that — say the whole word “%w”, not just the letter, then tap again.",
+  noMatchShort:"Your phone heard you but can't make out such a short word on its own — say it twice: “%w %w”.", wotdNoMatch:"Too short for your phone alone — say it twice: “%w %w”.", noCatchWord:"Didn't catch that — say the whole word “%w”, not just the letter, then tap again.",
   srNetwork:'Speech recognition needs an internet connection — check your signal and tap again.',
   srLang:'This phone\u2019s speech recognition does not support this language (%l).',
   micChat:'Tap to speak to Leya', micReview:'Tap to speak \u2014 recall the Ukrainian from memory', micAlpha:'Tap a letter, then tap to say its word',
@@ -1135,7 +1135,7 @@ uk: {
   envOffB:'Або відкрий застосунок усередині claude.ai (в Edge) — там ключ не потрібен.', keySaveBtn:'Зберегти',
   musicTypes:{artist:'виконавець', song:'пісня', podcast:'подкаст', channel:'канал', show:'шоу'},
   noCatch:'\u041d\u0435 \u0440\u043e\u0437\u0447\u0443\u0432 \u2014 \u043d\u0430\u0442\u0438\u0441\u043d\u0438 \u0442\u0430 \u0441\u043f\u0440\u043e\u0431\u0443\u0439 \u0449\u0435.',
-  noCatchWord:'Не розчув — скажи слово «%w» повністю, а не лише звук, і натисни ще раз.',
+  noMatchShort:'Телефон тебе чув, але не розпізнає таке коротке слово окремо — скажи його двічі: «%w %w».', wotdNoMatch:'Закоротке для телефона — скажи двічі: «%w %w».', noCatchWord:'Не розчув — скажи слово «%w» повністю, а не лише звук, і натисни ще раз.',
   srNetwork:'Для розпізнавання мовлення потрібен інтернет — перевір з’єднання й натисни ще раз.',
   srLang:'Розпізнавання мовлення на цьому телефоні не підтримує цю мову (%l).',
   micChat:'\u041d\u0430\u0442\u0438\u0441\u043d\u0438 \u0442\u0430 \u0433\u043e\u0432\u043e\u0440\u0438 \u0437 \u041b\u0435\u0454\u044e', micReview:'\u041d\u0430\u0442\u0438\u0441\u043d\u0438 \u0442\u0430 \u0441\u043a\u0430\u0436\u0438 \u0430\u043d\u0433\u043b\u0456\u0439\u0441\u044c\u043a\u043e\u044e \u0437 \u043f\u0430\u043c\u2019\u044f\u0442\u0456', micAlpha:'\u041e\u0431\u0435\u0440\u0438 \u0437\u0432\u0443\u043a, \u0442\u043e\u0434\u0456 \u043d\u0430\u0442\u0438\u0441\u043d\u0438 \u0442\u0430 \u0441\u043a\u0430\u0436\u0438 \u0441\u043b\u043e\u0432\u043e',
@@ -1777,7 +1777,15 @@ async function startMicSession(){
       return;
     }
     document.getElementById('micBtn').classList.remove('listening','warming');
-    const said = allText();
+    let said = allText();
+    // A short word said twice ("дім дім") is the word: grade it once.
+    { const tgt = micTargetText(lang), w = said.split(/\s+/).filter(Boolean);
+      if (tgt && wordCount(tgt) === 1 && w.length > 1 && w.every(x => normStr(x) === normStr(w[0])) && normStr(w[0]) === normStr(tgt)) said = w[0]; }
+    // The phone heard speech but could not make out a short word on its own: ask for it twice.
+    if (!said && !failMsg && noMatch){
+      const tgt = micTargetText(lang);
+      if (tgt && wordCount(tgt) === 1 && letterCount(tgt) <= 4) failMsg = tf(owner === 'wotd' ? 'wotdNoMatch' : 'noMatchShort', {w: tgt.toLowerCase()});
+    }
     mrec.heard = said;
     mrec.outcome = !said ? (failMsg || "nothing heard → \"didn't catch that\"") : (!scriptOK(said, lang) ? 'wrong alphabet → not graded' : (owner === 'wotd' ? 'scored on the card' : 'sent for grading'));
     if (owner === 'wotd'){ micLiveOwner = null; wotdFinish(said, failMsg, lang); return; }    // the card scores itself: no lesson attempt, no AI call
@@ -1866,6 +1874,8 @@ async function startMicSession(){
     // without captured text. (Resuming here is what looped forever.)
     if (e.error === 'no-speech' || e.error === 'aborted') micStopRequested = true;
   };
+  let noMatch = false;
+  recognition.onnomatch = ()=>{ noMatch = true; };
   // record every event this phone sends (wrapping the handlers above)
   ['start','audiostart','soundstart','speechstart','speechend','soundend','audioend','nomatch','result','error','end'].forEach(n=>{
     const h = recognition['on' + n];
