@@ -3,7 +3,7 @@
    but if the network is slow (4s) the cached copy opens instead, so the app never hangs
    on a weak connection. Static assets stay cache-first for speed. Google Fonts are kept
    after the first visit so the design survives offline. */
-const CACHE = 'rozmova-v59';
+const CACHE = 'rozmova-v60';
 const FONT_CACHE = 'rozmova-fonts';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192-v14.png', './icon-512-v14.png', './icon-maskable-512-v14.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
@@ -24,15 +24,24 @@ self.addEventListener('activate', e => {
 // Let the page ask for an immediate update.
 self.addEventListener('message', e => { if (e.data === 'skipWaiting') self.skipWaiting(); });
 
+// v60: cross-origin isolation (COOP + COEP credentialless) so the on-phone speech model can use several CPU cores.
+function isolate(res){
+  if (!res || res.type !== 'basic' || res.status !== 200) return res;
+  const h = new Headers(res.headers);
+  h.set('Cross-Origin-Opener-Policy', 'same-origin');
+  h.set('Cross-Origin-Embedder-Policy', 'credentialless');
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+}
 function networkFirst(req){
   return new Promise(resolve => {
     let settled = false;
-    const cached = () => caches.match(req).then(hit => hit || caches.match('./index.html'));
+    const cached = () => caches.match(req).then(hit => hit || caches.match('./index.html')).then(isolate);
     const done = res => { if (!settled && res){ settled = true; resolve(res); } };
     // Slow network: fall back to the saved copy, but keep fetching so the next launch is current.
     const timer = setTimeout(() => { cached().then(done); }, 4000);
     fetch(req).then(res => {
       clearTimeout(timer);
+      res = isolate(res);
       if (res && res.ok){ const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
       done(res);
     }).catch(() => {
